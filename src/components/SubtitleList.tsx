@@ -46,47 +46,62 @@ export default function SubtitleList() {
   }
 
   return (
-    <div ref={listRef} className="space-y-2 max-h-full overflow-y-auto pr-1">
+    <div ref={listRef} className="space-y-2.5 max-h-full overflow-y-auto pr-0.5">
       {subtitles.map((sub) => (
         <div
           key={sub.id}
           data-sub-id={sub.id}
-          className={`rounded-lg border p-3 transition-colors ${
+          className={`rounded-xl border p-3 transition-all focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-50 ${
             activeSubtitleId === sub.id
-              ? 'border-blue-500 bg-blue-500/10'
-              : 'border-slate-200 bg-white'
+              ? 'border-blue-500 bg-blue-50/70 shadow-sm'
+              : 'border-slate-200 bg-white hover:border-slate-300'
           }`}
         >
           {/* 时间戳 */}
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-xs text-slate-500 font-mono">
-              {formatTime(sub.start)}
-            </span>
-            <span className="text-xs text-slate-300">→</span>
-            <span className="text-xs text-slate-500 font-mono">
-              {formatTime(sub.end)}
-            </span>
+          <div className="flex items-center justify-between mb-2">
+            <button
+              type="button"
+              onClick={() => handleFocus(sub)}
+              className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 hover:text-blue-600 font-mono bg-slate-100 hover:bg-blue-50 px-2 py-0.5 rounded-md transition-colors"
+              title="点击跳转到该时间点"
+            >
+              <span>▶</span>
+              <span>{formatTime(sub.start)}</span>
+              <span className="text-slate-300">→</span>
+              <span>{formatTime(sub.end)}</span>
+            </button>
+            <span className="text-[11px] text-slate-400">#{sub.id + 1}</span>
           </div>
 
           {/* 英文字幕 */}
-          <input
-            type="text"
-            value={sub.textEn}
-            onChange={(e) => handleEnChange(sub.id, e.target.value)}
-            onFocus={() => handleFocus(sub)}
-            className="w-full bg-transparent text-sm text-slate-800 outline-none mb-1 placeholder:text-slate-400"
-            placeholder="英文字幕"
-          />
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="shrink-0 text-[10px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+              英
+            </span>
+            <input
+              type="text"
+              value={sub.textEn}
+              onChange={(e) => handleEnChange(sub.id, e.target.value)}
+              onFocus={() => handleFocus(sub)}
+              className="w-full rounded-md bg-slate-50/80 focus:bg-white px-2 py-1 text-sm text-slate-800 outline-none placeholder:text-slate-400 transition-colors"
+              placeholder="英文字幕"
+            />
+          </div>
 
           {/* 中文字幕 */}
-          <input
-            type="text"
-            value={sub.textZh}
-            onChange={(e) => handleZhChange(sub.id, e.target.value)}
-            onFocus={() => handleFocus(sub)}
-            className="w-full bg-transparent text-sm text-amber-700 outline-none placeholder:text-slate-400"
-            placeholder="中文字幕"
-          />
+          <div className="flex items-center gap-2">
+            <span className="shrink-0 text-[10px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
+              中
+            </span>
+            <input
+              type="text"
+              value={sub.textZh}
+              onChange={(e) => handleZhChange(sub.id, e.target.value)}
+              onFocus={() => handleFocus(sub)}
+              className="w-full rounded-md bg-slate-50/80 focus:bg-white px-2 py-1 text-sm text-amber-700 outline-none placeholder:text-slate-400 transition-colors"
+              placeholder="中文字幕"
+            />
+          </div>
         </div>
       ))}
     </div>

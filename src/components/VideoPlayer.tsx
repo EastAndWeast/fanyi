@@ -92,7 +92,7 @@ export default function VideoPlayer({ videoRef }: VideoPlayerProps) {
       <video
         ref={ref}
         src={videoUrl}
-        className="w-full max-h-[35vh] lg:max-h-[60vh] object-contain"
+        className="w-full max-h-[28vh] sm:max-h-[36vh] lg:max-h-[62vh] object-contain"
         onTimeUpdate={handleTimeUpdate}
         onPlay={handlePlay}
         controls
@@ -145,7 +145,7 @@ function SubtitleOverlay({
       }}
     >
       <div
-        className="inline-block rounded-lg px-4 py-2 max-w-[90%] space-y-1"
+        className="inline-block rounded-lg px-3 sm:px-4 py-1.5 sm:py-2 max-w-[92%] space-y-1 break-words"
         style={{ background: bgStyle }}
       >
         {langOrder.map((lang) => {

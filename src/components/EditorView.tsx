@@ -43,15 +43,15 @@ export default function EditorView() {
   }
 
   const tabs: { key: TabType; label: string }[] = [
-    { key: 'subtitles', label: '字幕' },
+    { key: 'subtitles', label: `字幕 (${subtitles.length})` },
     { key: 'style', label: '样式' },
     { key: 'api', label: 'API' },
   ]
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row gap-4 p-4 max-w-7xl mx-auto w-full">
-      {/* 左侧：视频预览 */}
-      <div className="flex-1 flex flex-col gap-3 min-w-0">
+    <div className="flex-1 flex flex-col lg:flex-row gap-4 p-3 sm:p-4 max-w-7xl mx-auto w-full lg:overflow-hidden">
+      {/* 左侧：视频预览（手机端吸顶，调样式/改字幕时可实时看画面） */}
+      <div className="sticky top-0 z-20 bg-slate-50 pb-2 lg:static lg:bg-transparent lg:pb-0 flex-1 flex flex-col gap-2.5 sm:gap-3 min-w-0">
         <VideoPlayer />
 
         {mediaKind === 'audio' && (
@@ -65,15 +65,15 @@ export default function EditorView() {
           <button
             onClick={handleRetranslate}
             disabled={retranslating}
-            className="flex-1 rounded-lg bg-white hover:bg-slate-50 disabled:opacity-50 border border-slate-200 text-slate-700 px-4 py-2.5 text-sm font-medium transition-colors"
+            className="flex-1 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] disabled:opacity-50 border border-slate-200 text-slate-700 px-4 py-2.5 text-sm font-medium shadow-sm transition-all"
           >
             {retranslating ? '翻译中...' : '重新翻译'}
           </button>
           <button
             onClick={() => setStep('export')}
-            className="flex-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white px-4 py-2.5 text-sm font-medium transition-colors"
+            className="flex-1 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white px-4 py-2.5 text-sm font-medium shadow-sm transition-all"
           >
-            {mediaKind === 'audio' ? '导出字幕' : '导出视频'}
+            {mediaKind === 'audio' ? '导出字幕 →' : '导出视频 →'}
           </button>
         </div>
 
@@ -83,16 +83,16 @@ export default function EditorView() {
       </div>
 
       {/* 右侧：字幕编辑 + 设置 */}
-      <div className="w-full lg:w-96 flex flex-col rounded-xl bg-white border border-slate-200 overflow-hidden">
+      <div className="w-full lg:w-[400px] lg:h-[calc(100vh-88px)] flex flex-col rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
         {/* 标签切换 */}
-        <div className="flex border-b border-slate-200">
+        <div className="flex border-b border-slate-200 bg-slate-50/60 shrink-0">
           {tabs.map((t) => (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
               className={`flex-1 px-3 py-2.5 text-sm font-medium transition-colors ${
                 tab === t.key
-                  ? 'text-blue-600 border-b-2 border-blue-500 bg-blue-500/5'
+                  ? 'text-blue-600 border-b-2 border-blue-600 bg-white'
                   : 'text-slate-500 hover:text-slate-700'
               }`}
             >
@@ -102,7 +102,7 @@ export default function EditorView() {
         </div>
 
         {/* 内容区域 */}
-        <div className="flex-1 overflow-y-auto p-3 lg:max-h-[calc(100vh-280px)]">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4">
           {tab === 'subtitles' && <SubtitleList />}
           {tab === 'style' && <StyleSettings />}
           {tab === 'api' && <ApiKeySettings compact />}

@@ -1,2 +1,6 @@
 /*
   Cross-Origin-Resource-Policy: cross-origin
+
+/ffmpeg/*
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: public, max-age=604800

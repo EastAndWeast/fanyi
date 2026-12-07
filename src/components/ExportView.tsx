@@ -147,20 +147,20 @@ export default function ExportView() {
   }
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row gap-4 p-4 max-w-7xl mx-auto w-full">
+    <div className="flex-1 flex flex-col lg:flex-row gap-4 p-3 sm:p-4 max-w-7xl mx-auto w-full lg:overflow-hidden">
       {/* 左侧：预览 */}
-      <div className="flex-1 min-w-0">
+      <div className="sticky top-0 z-20 bg-slate-50 pb-2 lg:static lg:bg-transparent lg:pb-0 flex-1 min-w-0">
         <VideoPlayer />
         <button
           onClick={() => setStep('editor')}
-          className="mt-3 text-sm text-slate-500 hover:text-slate-700 transition-colors"
+          className="mt-2.5 inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-lg px-3 py-1.5 shadow-sm transition-colors"
         >
           ← 返回编辑
         </button>
       </div>
 
       {/* 右侧：导出选项 */}
-      <div className="w-full lg:w-96 space-y-4">
+      <div className="w-full lg:w-[400px] lg:h-[calc(100vh-88px)] lg:overflow-y-auto space-y-4 pr-0.5">
         {/* 导出视频（音频模式无此步骤，改为提示卡） */}
         {mediaKind === 'audio' ? (
           <div className="rounded-xl bg-blue-50 border border-blue-200 p-4 space-y-2">

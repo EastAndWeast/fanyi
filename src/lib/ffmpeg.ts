@@ -27,13 +27,17 @@ interface FFmpegInstance {
 let ffmpegInstance: FFmpegInstance | null = null
 let loadingPromise: Promise<FFmpegInstance> | null = null
 
-// FFmpeg.wasm 单线程核心同域分片托管（public/ffmpeg/）：
-// Cloudflare Pages 单文件限制 25MB，而 ffmpeg-core.wasm 约 31MB，
-// 因此拆分为两个 ~15.4MB 分片随静态资源同域部署，彻底摆脱国内访问外部 CDN 不稳定的问题。
+// FFmpeg.wasm 单线程核心同域压缩托管（public/ffmpeg/）：
+// 将 31MB 的 ffmpeg-core.wasm 预压缩为 9.8MB 的 ffmpeg-core.wasm.z（gzip），
+// 不仅远小于 Cloudflare Pages 25MB 单文件限制，还能让手机端下载体积减少近 70%。
 const ST_LOCAL_JS_URL = '/ffmpeg/ffmpeg-core.js'
-const ST_LOCAL_WASM_PARTS = [
-  '/ffmpeg/ffmpeg-core.wasm.part0',
-  '/ffmpeg/ffmpeg-core.wasm.part1',
+const ST_LOCAL_WASM_GZ_URL = '/ffmpeg/ffmpeg-core.wasm.z'
+
+// 单线程核心备用 CDN（当浏览器不支持 DecompressionStream 或同域拉取失败时自动兜底）
+const ST_CDN_BASES = [
+  'https://cdn.jsdelivr.net/npm/@ffmpeg/core/dist/umd',
+  'https://fastly.jsdelivr.net/npm/@ffmpeg/core/dist/umd',
+  'https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd',
 ]
 
 // 多线程核心 @ffmpeg/core-mt（仅在支持 SharedArrayBuffer + 跨域隔离时尝试，失败自动降级到本地单线程）
@@ -102,26 +106,51 @@ async function toBlobURL(url: string, mimeType: string): Promise<string> {
 }
 
 /**
- * 并行拉取多个分片并在内存中拼接为一个 Blob URL
+ * 拉取预压缩（gzip）的二进制资源并在浏览器端解压为 Blob URL
  */
-async function partsToBlobURL(urls: string[], mimeType: string): Promise<string> {
-  const buffers = await Promise.all(urls.map((u) => fetchBufferWithRetry(u)))
-  const blob = new Blob(buffers, { type: mimeType })
+async function gzippedToBlobURL(url: string, mimeType: string): Promise<string> {
+  if (typeof DecompressionStream === 'undefined') {
+    throw new Error('浏览器不支持 DecompressionStream')
+  }
+  const gzBuf = await fetchBufferWithRetry(url, 2, 90_000)
+  const decompressedStream = new Blob([gzBuf])
+    .stream()
+    .pipeThrough(new DecompressionStream('gzip'))
+  const rawBuf = await new Response(decompressedStream).arrayBuffer()
+  const blob = new Blob([rawBuf], { type: mimeType })
   return URL.createObjectURL(blob)
 }
 
 /**
- * 加载本地同域单线程核心配置
+ * 加载单线程核心配置（优先同域 9.8MB 压缩包，失败自动回退到多 CDN）
  */
 async function loadLocalSingleThreadOpts(): Promise<{
   coreURL: string
   wasmURL: string
 }> {
-  const [coreURL, wasmURL] = await Promise.all([
-    toBlobURL(ST_LOCAL_JS_URL, 'text/javascript'),
-    partsToBlobURL(ST_LOCAL_WASM_PARTS, 'application/wasm'),
-  ])
-  return { coreURL, wasmURL }
+  try {
+    const [coreURL, wasmURL] = await Promise.all([
+      toBlobURL(ST_LOCAL_JS_URL, 'text/javascript'),
+      gzippedToBlobURL(ST_LOCAL_WASM_GZ_URL, 'application/wasm'),
+    ])
+    return { coreURL, wasmURL }
+  } catch (localErr) {
+    console.warn('[FFmpeg] 同域单线程核心加载失败，尝试备用 CDN:', localErr)
+    let lastErr: unknown = localErr
+    for (const base of ST_CDN_BASES) {
+      try {
+        const [coreURL, wasmURL] = await Promise.all([
+          toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript'),
+          toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm'),
+        ])
+        return { coreURL, wasmURL }
+      } catch (cdnErr) {
+        lastErr = cdnErr
+        console.warn(`[FFmpeg] 单线程核心 CDN 加载失败 (${base}):`, cdnErr)
+      }
+    }
+    throw lastErr instanceof Error ? lastErr : new Error(String(lastErr))
+  }
 }
 
 /**

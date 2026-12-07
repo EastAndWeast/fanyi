@@ -49,81 +49,12 @@ export default function UploadZone() {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto p-4">
-      <div className="w-full max-w-2xl mx-auto py-6 space-y-6">
-        {/* 单线程兼容模式提示（手机 / 微信 / 国产浏览器等无法跨域隔离时） */}
-        {ffmpegMode === 'single-thread' && (
-          <div className="rounded-lg border border-sky-200 bg-sky-50 p-4 text-sm text-sky-700">
-            <p className="font-semibold mb-1">当前为单线程兼容模式</p>
-            <p className="text-xs text-sky-600">
-              你的浏览器不支持多线程加速（手机自带浏览器、微信内打开等常见），
-              音频提取仍可正常使用，只是速度较慢。建议视频不要太长；
-              如需更快，请用电脑 Chrome/Edge 打开。
-            </p>
-          </div>
-        )}
-
-        {/* 上传前 API 配置 */}
-        <div
-          className={`rounded-xl border overflow-hidden ${
-            hasApiKey
-              ? 'border-green-200 bg-green-50'
-              : 'border-blue-500 bg-blue-50'
-          }`}
-        >
-          <button
-            type="button"
-            onClick={() => setShowApiSettings((value) => !value)}
-            aria-expanded={showApiSettings}
-            aria-controls="upload-api-settings"
-            className="w-full flex items-center justify-between gap-4 p-4 text-left"
-          >
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    hasApiKey ? 'bg-green-500' : 'bg-blue-500'
-                  }`}
-                />
-                <p
-                  className={`text-sm font-semibold ${
-                    hasApiKey ? 'text-green-600' : 'text-blue-600'
-                  }`}
-                >
-                  翻译 API {hasApiKey ? '已配置' : '使用内置免费翻译'}
-                </p>
-              </div>
-              <p className="text-xs text-slate-500 mt-1 ml-4 truncate">
-                {hasApiKey
-                  ? `${API_PRESETS[apiConfig.provider].label} · ${apiConfig.model}`
-                  : '无需配置即可翻译，配置自己的 Key 可获得更稳定的质量'}
-              </p>
-            </div>
-            <span className="flex-shrink-0 text-xs text-blue-600">
-              {showApiSettings ? '收起' : hasApiKey ? '修改配置' : '立即配置'}
-            </span>
-          </button>
-
-          {showApiSettings && (
-            <div
-              id="upload-api-settings"
-              className="border-t border-slate-200 p-4"
-            >
-              <ApiKeySettings compact />
-            </div>
-          )}
-        </div>
-
-        {!hasApiKey && (
-          <div className="rounded-lg bg-slate-100 px-4 py-3 text-xs text-slate-500">
-            未配置时默认使用内置免费翻译（每日限额，先到先得）；额度用完后可配置自己的 API Key 继续翻译。
-          </div>
-        )}
-
+    <div className="flex-1 overflow-y-auto p-3 sm:p-4">
+      <div className="w-full max-w-2xl mx-auto py-3 sm:py-6 space-y-4 sm:space-y-5">
         {/* 视频原语言选择（锁定英文可避免歌曲/背景音被误识别成韩文或乱码） */}
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 shadow-sm">
           <div className="text-xs text-slate-600">
-            <span className="font-medium text-slate-800">视频原语言</span>
+            <span className="font-semibold text-slate-800">视频原语言</span>
             <span className="text-slate-400 ml-1.5">默认英文，非英语视频请切换</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -134,9 +65,9 @@ export default function UploadZone() {
                   key={opt.value}
                   type="button"
                   onClick={() => updateSettings({ sourceLanguage: opt.value })}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                     active
-                      ? 'bg-blue-600 text-white'
+                      ? 'bg-blue-600 text-white shadow-sm'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
@@ -156,10 +87,10 @@ export default function UploadZone() {
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`relative rounded-2xl border-2 border-dashed p-12 cursor-pointer transition-all ${
+          className={`relative rounded-2xl border-2 border-dashed p-7 sm:p-12 cursor-pointer transition-all shadow-sm ${
             isDragging
-              ? 'border-blue-500 bg-blue-500/10 scale-[1.02]'
-              : 'border-slate-300 hover:border-slate-400 bg-slate-50'
+              ? 'border-blue-500 bg-blue-50 scale-[1.01]'
+              : 'border-slate-300 hover:border-blue-400 bg-white hover:bg-blue-50/30'
           }`}
         >
           <input
@@ -170,10 +101,10 @@ export default function UploadZone() {
             className="hidden"
           />
 
-          <div className="text-center space-y-4">
-            <div className="w-16 h-16 mx-auto rounded-full bg-blue-600/10 flex items-center justify-center">
+          <div className="text-center space-y-3 sm:space-y-4">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-blue-600/10 flex items-center justify-center">
               <svg
-                className="w-8 h-8 text-blue-600"
+                className="w-7 h-7 sm:w-8 sm:h-8 text-blue-600"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -187,18 +118,80 @@ export default function UploadZone() {
               </svg>
             </div>
             <div>
-              <p className="text-lg font-medium text-slate-800">
-                拖拽视频或音频到此处
+              <p className="text-base sm:text-lg font-semibold text-slate-800">
+                <span className="hidden sm:inline">拖拽视频或音频到此处，或点击选择</span>
+                <span className="sm:hidden">选择要翻译的视频或音频</span>
               </p>
-              <p className="text-sm text-slate-500 mt-1">
-                或点击选择文件
+              <p className="text-xs text-slate-400 mt-1">
+                支持 MP4、WebM、MOV，以及 MP3、WAV、M4A、AC3 等
               </p>
             </div>
-            <p className="text-xs text-slate-400">
-              支持 MP4、WebM、MOV，以及 MP3、WAV、M4A、AC3 等
-            </p>
+            <div>
+              <span className="inline-flex items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 text-sm font-medium shadow-sm transition-colors">
+                选择文件
+              </span>
+            </div>
           </div>
         </div>
+
+        {/* 翻译 API 配置（默认折叠，开箱即用） */}
+        <div
+          className={`rounded-xl border overflow-hidden shadow-sm ${
+            hasApiKey
+              ? 'border-green-200 bg-green-50/70'
+              : 'border-slate-200 bg-white'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => setShowApiSettings((value) => !value)}
+            aria-expanded={showApiSettings}
+            aria-controls="upload-api-settings"
+            className="w-full flex items-center justify-between gap-3 p-3.5 sm:p-4 text-left"
+          >
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`w-2 h-2 rounded-full shrink-0 ${
+                    hasApiKey ? 'bg-green-500' : 'bg-blue-500'
+                  }`}
+                />
+                <p
+                  className={`text-sm font-semibold ${
+                    hasApiKey ? 'text-green-700' : 'text-slate-800'
+                  }`}
+                >
+                  翻译引擎：{hasApiKey ? '已配置自定义 API' : '内置免费翻译（开箱即用）'}
+                </p>
+              </div>
+              <p className="text-xs text-slate-500 mt-1 ml-4 truncate">
+                {hasApiKey
+                  ? `${API_PRESETS[apiConfig.provider].label} · ${apiConfig.model}`
+                  : '每日有限额，额度用完后可展开配置自己的 API Key'}
+              </p>
+            </div>
+            <span className="shrink-0 text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">
+              {showApiSettings ? '收起' : hasApiKey ? '修改' : '配置 Key'}
+            </span>
+          </button>
+
+          {showApiSettings && (
+            <div
+              id="upload-api-settings"
+              className="border-t border-slate-200 p-4 bg-white"
+            >
+              <ApiKeySettings compact />
+            </div>
+          )}
+        </div>
+
+        {/* 单线程兼容模式提示（手机 / 微信 / 国产浏览器等无法跨域隔离时） */}
+        {ffmpegMode === 'single-thread' && (
+          <div className="rounded-xl border border-sky-200 bg-sky-50/80 px-3.5 py-3 text-xs text-sky-700 leading-relaxed">
+            <span className="font-semibold">单线程兼容模式：</span>
+            当前浏览器不支持多线程加速（手机浏览器常见），音频提取与识别仍可正常使用；视频较长时建议用电脑 Chrome/Edge 打开。
+          </div>
+        )}
 
         {/* 功能说明 */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
